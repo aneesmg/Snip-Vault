@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SnipVault — Code Snippet Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-card: rgba(18, 18, 30, 0.6);
+            --neon-cyan: #00f5ff;
+            --neon-purple: #7b2fff;
+            --neon-teal: #00e5cc;
+            --text-primary: #e8e8f0;
+            --text-secondary: #8888aa;
+            --border-glow: rgba(0, 245, 255, 0.3);
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--neon-cyan), var(--neon-purple));
+            border-radius: 3px;
+        }
+
+        /* Animated Background */
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background-image:
+                linear-gradient(rgba(0,245,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,245,255,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        .bg-glow {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.12;
+            z-index: -1;
+            animation: floatGlow 15s ease-in-out infinite;
+        }
+        .bg-glow-1 { top: -200px; left: -100px; background: var(--neon-cyan); }
+        .bg-glow-2 { bottom: -200px; right: -100px; background: var(--neon-purple); animation-delay: -7s; }
+
+        @keyframes floatGlow {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(50px, 30px) scale(1.1); }
+            66% { transform: translate(-30px, -20px) scale(0.95); }
+        }
+
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10, 10, 15, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 0 2rem;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--bg-primary);
+            box-shadow: 0 0 20px rgba(0,245,255,0.3);
+        }
+
+        .logo-text {
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .stat-pill {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 999px;
+            padding: 0.4rem 1rem;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stat-pill span {
+            color: var(--neon-cyan);
+            font-weight: 600;
+        }
+
+        /* Hero */
+        .hero {
+            text-align: center;
+            padding: 4rem 2rem 2rem;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 700;
+            line-height: 1.15;
+            margin-bottom: 1rem;
+        }
+
+        .hero h1 .gradient-text {
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-teal), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 500px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+            color: var(--bg-primary);
+            box-shadow: 0 0 25px rgba(0,245,255,0.25);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 0 40px rgba(0,245,255,0.4), 0 0 80px rgba(123,47,255,0.2);
+            transform: translateY(-2px);
+        }
+
+        .btn-ghost {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(0,245,255,0.15);
+        }
+
+        .btn-danger {
+            background: rgba(255, 60, 60, 0.15);
+            border: 1px solid rgba(255, 60, 60, 0.3);
+            color: #ff6b6b;
+        }
+
+        .btn-danger:hover {
+            background: rgba(255, 60, 60, 0.25);
+            box-shadow: 0 0 15px rgba(255, 60, 60, 0.2);
+        }
+
+        .btn-sm { padding: 0.4rem 0.9rem; font-size: 0.8rem; border-radius: 8px; }
+
+        /* Main Content */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 3rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(0,245,255,0.15);
+        }
+
+        .search-box input::placeholder { color: var(--text-secondary); }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .filter-chips {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            padding: 0.45rem 1rem;
+            border-radius: 999px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .chip:hover, .chip.active {
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+            box-shadow: 0 0 12px rgba(0,245,255,0.15);
+        }
+
+        .chip.active { background: rgba(0,245,255,0.1); }
+
+        /* Snippet Grid */
+        .snippets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .snippet-card {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.35s ease;
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.5s ease forwards;
+            opacity: 0;
+        }
+
+        .snippet-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--neon-cyan), var(--neon-purple), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .snippet-card:hover {
+            border-color: var(--border-glow);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 0 30px rgba(0,245,255,0.08);
+            transform: translateY(-4px);
+        }
+
+        .snippet-card:hover::before { opacity: 1; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .snippet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+        }
+
+        .snippet-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            flex: 1;
+            margin-right: 0.5rem;
+        }
+
+        .snippet-meta {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .lang-badge {
+            padding: 0.2rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .lang-javascript { background: rgba(247,223,30,0.15); color: #f7df1e; }
+        .lang-python { background: rgba(55,118,171,0.2); color: #3776ab; }
+        .lang-html { background: rgba(227,76,38,0.15); color: #e34c26; }
+        .lang-css { background: rgba(38,77,228,0.15); color: #264de4; }
+        .lang-react { background: rgba(97,218,251,0.15); color: #61dafb; }
+        .lang-bash { background: rgba(78,154,6,0.15); color: #4e9a06; }
+        .lang-other { background: rgba(136,136,170,0.15); color: var(--text-secondary); }
+
+        .snippet-date {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-left: auto;
+        }
+
+        .snippet-description {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .snippet-code {
+            background: var(--bg-primary);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 1rem;
+            overflow-x: auto;
+            margin-bottom: 1rem;
+            font-size: 0.82rem;
+            line-height: 1.6;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .snippet-code code {
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            color: var(--text-primary);
+        }
+
+        .snippet-actions {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: flex-end;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .modal {
+            background: var(--bg-secondary);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 2rem;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.5), 0 0 40px rgba(0,245,255,0.1);
+            animation: slideUp 0.35s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal h2 {
+            font-size: 1.3rem;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            background: var(--bg-primary);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(0,245,255,0.12);
+        }
+
+        .form-group textarea {
+            min-height: 180px;
+            resize: vertical;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        .form-group select option { background: var(--bg-secondary); }
+
+        .modal-actions {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+            margin-top: 1.5rem;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            grid-column: 1 / -1;
+        }
+
+        .empty-state .empty-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Copied Toast */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--bg-secondary);
+            border: 1px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            box-shadow: 0 0 25px rgba(0,245,255,0.2);
+            z-index: 2000;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+        }
+
+        .toast.show { transform: translateX(-50%) translateY(0); }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            border-top: 1px solid var(--glass-border);
+            margin-top: 4rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        footer .credit {
+            margin-top: 0.5rem;
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 600;
+        }
+
+        /* View Toggle */
+        .view-toggle {
+            display: flex;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .view-toggle button {
+            padding: 0.5rem 0.8rem;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .view-toggle button.active {
+            background: rgba(0,245,255,0.1);
+            color: var(--neon-cyan);
+        }
+
+        /* List View */
+        .snippets-list {
+            display: none;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .snippets-list.active { display: flex; }
+        .snippets-grid.active { display: grid; }
+        .snippets-grid:not(.active) { display: none; }
+
+        .list-card {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .list-card:hover {
+            border-color: var(--border-glow);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .list-card-info { flex: 1; }
+
+        .list-card-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .list-card-desc {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .list-card-actions {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header { padding: 0 1rem; }
+            .header-stats { display: none; }
+            .hero { padding: 3rem 1rem 1.5rem; }
+            .container { padding: 1rem; }
+            .snippets-grid { grid-template-columns: 1fr; }
+            .toolbar { flex-direction: column; }
+            .search-box { min-width: 100%; }
+            .list-card { flex-direction: column; align-items: flex-start; }
+        }
+
+        @media (max-width: 480px) {
+            .logo-text { font-size: 1.1rem; }
+            .hero h1 { font-size: 1.6rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow bg-glow-1"></div>
+<div class="bg-glow bg-glow-2"></div>
+
+<header>
+    <a href="#" class="logo">
+        <div class="logo-icon">S</div>
+        <div class="logo-text">SnipVault</div>
+    </a>
+    <div class="header-stats">
+        <div class="stat-pill"><span id="totalCount">0</span> snippets</div>
+        <div class="stat-pill"><span id="langCount">0</span> languages</div>
+        <button class="btn btn-primary btn-sm" onclick="openModal()">+ New Snippet</button>
+    </div>
+</header>
+
+<section class="hero">
+    <h1>Your Personal<br><span class="gradient-text">Code Vault</span></h1>
+    <p>Store, organize, and retrieve your favorite code snippets. Never lose a useful piece of code again.</p>
+    <br>
+    <button class="btn btn-primary" onclick="openModal()">+ Create Snippet</button>
+</section>
+
+<main class="container">
+    <div class="toolbar">
+        <div class="search-box">
+            <span class="search-icon">⌕</span>
+            <input type="text" id="searchInput" placeholder="Search snippets by title, language, or content..." oninput="filterSnippets()">
+        </div>
+        <div class="filter-chips">
+            <button class="chip active" data-lang="all" onclick="setFilter('all', this)">All</button>
+            <button class="chip" data-lang="javascript" onclick="setFilter('javascript', this)">JavaScript</button>
+            <button class="chip" data-lang="python" onclick="setFilter('python', this)">Python</button>
+            <button class="chip" data-lang="html" onclick="setFilter('html', this)">HTML</button>
+            <button class="chip" data-lang="css" onclick="setFilter('css', this)">CSS</button>
+            <button class="chip" data-lang="react" onclick="setFilter('react', this)">React</button>
+            <button class="chip" data-lang="bash" onclick="setFilter('bash', this)">Bash</button>
+        </div>
+        <div class="view-toggle">
+            <button class="active" id="gridViewBtn" onclick="setView('grid')" title="Grid View">▦</button>
+            <button id="listViewBtn" onclick="setView('list')" title="List View">☰</button>
+        </div>
+    </div>
+
+    <div class="snippets-grid active" id="snippetsGrid"></div>
+    <div class="snippets-list" id="snippetsList"></div>
+</main>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+        <h2 id="modalTitle">New Snippet</h2>
+        <form id="snippetForm" onsubmit="saveSnippet(event)">
+            <input type="hidden" id="snippetId">
+            <div class="form-group">
+                <label>Title</label>
+                <input type="text" id="snippetTitle" placeholder="e.g. Array Destructuring" required>
+            </div>
+            <div class="form-group">
+                <label>Language</label>
+                <select id="snippetLang" required>
+                    <option value="">Select language</option>
+                    <option value="javascript">JavaScript</option>
+                    <option value="python">Python</option>
+                    <option value="html">HTML</option>
+                    <option value="css">CSS</option>
+                    <option value="react">React</option>
+                    <option value="bash">Bash</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Description (optional)</label>
+                <input type="text" id="snippetDesc" placeholder="Short description...">
+            </div>
+            <div class="form-group">
+                <label>Code</label>
+                <textarea id="snippetCode" placeholder="Paste your code here..." required></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="saveBtn">Save Snippet</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">✓ Copied to clipboard</div>
+
+<footer>
+    <p>SnipVault — A Code Snippet Manager</p>
+    <p class="credit">Built by Muhammad Anees</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-jsx.min.js"></script>
+<script>
+    let snippets = JSON.parse(localStorage.getItem('snipvault_snippets') || '[]');
+    let currentFilter = 'all';
+    let currentView = 'grid';
+
+    // Seed with example snippets if empty
+    if (snippets.length === 0) {
+        snippets = [
+            {
+                id: Date.now() - 4,
+                title: 'Array Destructuring',
+                language: 'javascript',
+                description: 'Extract values from arrays into distinct variables.',
+                code: `const [first, second, ...rest] = [10, 20, 30, 40, 50];\nconsole.log(first);   // 10\nconsole.log(rest);    // [30, 40, 50]`,
+                createdAt: new Date(Date.now() - 86400000).toISOString()
+            },
+            {
+                id: Date.now() - 3,
+                title: 'List Comprehension',
+                language: 'python',
+                description: 'Create lists using concise syntax.',
+                code: `squares = [x**2 for x in range(10) if x % 2 == 0]\nprint(squares)  # [0, 4, 16, 36, 64]`,
+                createdAt: new Date(Date.now() - 50000000).toISOString()
+            },
+            {
+                id: Date.now() - 2,
+                title: 'Glass Card',
+                language: 'css',
+                description: 'Glassmorphism card with blur effect.',
+                code: `.glass-card {\n  background: rgba(255, 255, 255, 0.05);\n  backdrop-filter: blur(12px);\n  border: 1px solid rgba(255, 255, 255, 0.1);\n  border-radius: 16px;\n  padding: 2rem;\n}`,
+                createdAt: new Date(Date.now() - 30000000).toISOString()
+            },
+            {
+                id: Date.now() - 1,
+                title: 'useDebounce Hook',
+                language: 'react',
+                description: 'Custom React hook for debouncing values.',
+                code: `function useDebounce(value, delay = 300) {\n  const [debounced, setDebounced] = useState(value);\n  useEffect(() => {\n    const timer = setTimeout(() => setDebounced(value), delay);\n    return () => clearTimeout(timer);\n  }, [value, delay]);\n  return debounced;\n}`,
+                createdAt: new Date().toISOString()
+            }
+        ];
+        saveToStorage();
+    }
+
+    function saveToStorage() {
+        localStorage.setItem('snipvault_snippets', JSON.stringify(snippets));
+    }
+
+    function getLanguageClass(lang) {
+        const map = { javascript: 'lang-javascript', python: 'lang-python', html: 'lang-html', css: 'lang-css', react: 'lang-react', bash: 'lang-bash' };
+        return map[lang] || 'lang-other';
+    }
+
+    function formatDate(iso) {
+        const d = new Date(iso);
+        const now = new Date();
+        const diff = now - d;
+        if (diff < 60000) return 'Just now';
+        if (diff < 3600000) return Math.floor(diff / 60000) + 'm ago';
+        if (diff < 86400000) return Math.floor(diff / 3600000) + 'h ago';
+        if (diff < 604800000) return Math.floor(diff / 86400000) + 'd ago';
+        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+    }
+
+    function getHighlightedCode(code, lang) {
+        const prismLang = lang === 'react' ? 'jsx' : lang === 'html' ? 'markup' : lang;
+        if (Prism.languages[prismLang]) {
+            return Prism.highlight(code, Prism.languages[prismLang], prismLang);
+        }
+        return escapeHtml(code);
+    }
+
+    function renderSnippets() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        let filtered = snippets.filter(s => {
+            const matchLang = currentFilter === 'all' || s.language === currentFilter;
+            const matchSearch = !query ||
+                s.title.toLowerCase().includes(query) ||
+                s.language.toLowerCase().includes(query) ||
+                s.code.toLowerCase().includes(query) ||
+                (s.description && s.description.toLowerCase().includes(query));
+            return matchLang && matchSearch;
+        });
+
+        filtered.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+        const grid = document.getElementById('snippetsGrid');
+        const list = document.getElementById('snippetsList');
+
+        document.getElementById('totalCount').textContent = snippets.length;
+        const langs = [...new Set(snippets.map(s => s.language))];
+        document.getElementById('langCount').textContent = langs.length;
+
+        if (filtered.length === 0) {
+            const empty = `
+                <div class="empty-state">
+                    <div class="empty-icon">📋</div>
+                    <h3>No snippets found</h3>
+                    <p>Create your first snippet or try a different search.</p>
+                    <button class="btn btn-primary" onclick="openModal()">+ New Snippet</button>
+                </div>`;
+            grid.innerHTML = empty;
+            list.innerHTML = empty;
+            return;
+        }
+
+        grid.innerHTML = filtered.map((s, i) => `
+            <div class="snippet-card" style="animation-delay: ${i * 0.07}s">
+                <div class="snippet-header">
+                    <div class="snippet-title">${escapeHtml(s.title)}</div>
+                </div>
+                <div class="snippet-meta">
+                    <span class="lang-badge ${getLanguageClass(s.language)}">${s.language}</span>
+                    <span class="snippet-date">${formatDate(s.createdAt)}</span>
+                </div>
+                ${s.description ? `<div class="snippet-description">${escapeHtml(s.description)}</div>` : ''}
+                <div class="snippet-code"><code>${getHighlightedCode(s.code, s.language)}</code></div>
+                <div class="snippet-actions">
+                    <button class="btn btn-ghost btn-sm" onclick="copySnippet(${s.id})">Copy</button>
+                    <button class="btn btn-ghost btn-sm" onclick="editSnippet(${s.id})">Edit</button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteSnippet(${s.id})">Delete</button>
+                </div>
+            </div>
+        `).join('');
+
+        list.innerHTML = filtered.map(s => `
+            <div class="list-card">
+                <span class="lang-badge ${getLanguageClass(s.language)}">${s.language}</span>
+                <div class="list-card-info">
+                    <div class="list-card-title">${escapeHtml(s.title)}</div>
+                    <div class="list-card-desc">${escapeHtml(s.description || s.code.slice(0, 60) + '...')}</div>
+                </div>
+                <div class="list-card-actions">
+                    <span class="snippet-date">${formatDate(s.createdAt)}</span>
+                    <button class="btn btn-ghost btn-sm" onclick="copySnippet(${s.id})">Copy</button>
+                    <button class="btn btn-ghost btn-sm" onclick="editSnippet(${s.id})">Edit</button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteSnippet(${s.id})">Delete</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function filterSnippets() { renderSnippets(); }
+
+    function setFilter(lang, el) {
+        currentFilter = lang;
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        el.classList.add('active');
+        renderSnippets();
+    }
+
+    function setView(view) {
+        currentView = view;
+        document.getElementById('gridViewBtn').classList.toggle('active', view === 'grid');
+        document.getElementById('listViewBtn').classList.toggle('active', view === 'list');
+        document.getElementById('snippetsGrid').classList.toggle('active', view === 'grid');
+        document.getElementById('snippetsList').classList.toggle('active', view === 'list');
+    }
+
+    function openModal(id) {
+        document.getElementById('modalOverlay').classList.add('active');
+        if (!id) {
+            document.getElementById('modalTitle').textContent = 'New Snippet';
+            document.getElementById('saveBtn').textContent = 'Save Snippet';
+            document.getElementById('snippetForm').reset();
+            document.getElementById('snippetId').value = '';
+        }
+    }
+
+    function closeModal() {
+        document.getElementById('modalOverlay').classList.remove('active');
+    }
+
+    function saveSnippet(e) {
+        e.preventDefault();
+        const id = document.getElementById('snippetId').value;
+        const snippet = {
+            id: id ? parseInt(id) : Date.now(),
+            title: document.getElementById('snippetTitle').value.trim(),
+            language: document.getElementById('snippetLang').value,
+            description: document.getElementById('snippetDesc').value.trim(),
+            code: document.getElementById('snippetCode').value,
+            createdAt: id ? snippets.find(s => s.id === parseInt(id)).createdAt : new Date().toISOString()
+        };
+
+        if (id) {
+            const idx = snippets.findIndex(s => s.id === parseInt(id));
+            snippets[idx] = snippet;
+        } else {
+            snippets.push(snippet);
+        }
+
+        saveToStorage();
+        renderSnippets();
+        closeModal();
+    }
+
+    function editSnippet(id) {
+        const s = snippets.find(s => s.id === id);
+        document.getElementById('snippetId').value = s.id;
+        document.getElementById('snippetTitle').value = s.title;
+        document.getElementById('snippetLang').value = s.language;
+        document.getElementById('snippetDesc').value = s.description || '';
+        document.getElementById('snippetCode').value = s.code;
+        document.getElementById('modalTitle').textContent = 'Edit Snippet';
+        document.getElementById('saveBtn').textContent = 'Update Snippet';
+        openModal(id);
+    }
+
+    function deleteSnippet(id) {
+        if (!confirm('Delete this snippet?')) return;
+        snippets = snippets.filter(s => s.id !== id);
+        saveToStorage();
+        renderSnippets();
+    }
+
+    function copySnippet(id) {
+        const s = snippets.find(s => s.id === id);
+        navigator.clipboard.writeText(s.code).then(() => {
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        });
+    }
+
+    document.getElementById('modalOverlay').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeModal();
+        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+            e.preventDefault();
+            document.getElementById('searchInput').focus();
+        }
+    });
+
+    renderSnippets();
+</script>
+
+</body>
+</html>
